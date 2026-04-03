@@ -34,3 +34,11 @@ def simulate_assets(
         assets = assets * (1 + return_rate) + annual_saving
 
     return simulation
+
+
+def find_fire_year(simulation: list) -> "dict | None":
+    """자산이 FIRE 목표에 도달하는 첫 해를 찾는다."""
+    for row in simulation:
+        if row["assets"] >= row["fire_target"]:
+            return row
+    return None

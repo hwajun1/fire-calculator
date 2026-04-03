@@ -1,4 +1,4 @@
-from calculator import calculate_fire_target, simulate_assets
+from calculator import calculate_fire_target, simulate_assets, find_fire_year
 
 
 def test_calculate_fire_target_default():
@@ -65,3 +65,39 @@ def test_simulate_assets_keys():
     required_keys = {"age", "assets", "fire_target", "annual_saving"}
     for row in result:
         assert required_keys.issubset(row.keys())
+
+
+def test_find_fire_year_reachable():
+    """기본값으로 FIRE 도달 가능한 해를 찾는다"""
+    simulation = simulate_assets(
+        current_age=35, life_expectancy=85, current_assets=20_000,
+        monthly_saving=200, return_rate=0.07, inflation_rate=0.03,
+        swr=0.04, monthly_expense=300,
+    )
+    result = find_fire_year(simulation)
+    assert result is not None
+    assert result["age"] > 35
+    assert result["assets"] >= result["fire_target"]
+
+
+def test_find_fire_year_already_fire():
+    """현재 자산이 이미 목표 이상이면 첫 해 반환"""
+    simulation = simulate_assets(
+        current_age=35, life_expectancy=85, current_assets=100_000,
+        monthly_saving=200, return_rate=0.07, inflation_rate=0.03,
+        swr=0.04, monthly_expense=300,
+    )
+    result = find_fire_year(simulation)
+    assert result is not None
+    assert result["age"] == 35
+
+
+def test_find_fire_year_unreachable():
+    """저축 0, 수익률 낮으면 도달 불가 → None"""
+    simulation = simulate_assets(
+        current_age=55, life_expectancy=85, current_assets=1_000,
+        monthly_saving=0, return_rate=0.01, inflation_rate=0.05,
+        swr=0.04, monthly_expense=500,
+    )
+    result = find_fire_year(simulation)
+    assert result is None
